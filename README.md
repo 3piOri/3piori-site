@@ -39,7 +39,21 @@ Las políticas verifican la cuenta autenticada en el servidor de base de datos. 
 1. Crea un bucket privado de almacenamiento llamado, por ejemplo, `3piori-audio`, y asígnale un dominio público para la entrega de audio (por ejemplo, `audio.3piori.com`).
 2. Crea un token S3 de R2 con permisos de lectura y escritura limitado a ese bucket.
 3. Configura las variables `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME` y `NEXT_PUBLIC_AUDIO_BASE_URL`.
-4. Configura CORS en el bucket para permitir `PUT` desde el dominio del sitio (y `localhost:3000` durante el desarrollo). Para la reproducción habilita `GET`/`HEAD`, solicitudes con `Range` y expón `Content-Range`, `Accept-Ranges` y `Content-Length`.
+4. En la configuración **CORS del bucket** de R2, permite el origen exacto del sitio y `http://localhost:3000` durante el desarrollo. Por ejemplo:
+
+   ```json
+   [
+     {
+       "AllowedOrigins": ["https://3piori.com", "https://www.3piori.com", "http://localhost:3000"],
+       "AllowedMethods": ["PUT", "GET", "HEAD"],
+       "AllowedHeaders": ["Content-Type", "Range"],
+       "ExposeHeaders": ["Content-Range", "Accept-Ranges", "Content-Length"],
+       "MaxAgeSeconds": 3600
+     }
+   ]
+   ```
+
+   Agrega también los dominios de preview de Vercel si subes archivos desde ellos. Para la reproducción habilita `GET`/`HEAD`, solicitudes con `Range` y expón `Content-Range`, `Accept-Ranges` y `Content-Length`. Si el panel muestra un error de conexión al subir, revisa especialmente el origen usado en el navegador, el método `PUT` y la cabecera `Content-Type`.
 
 El panel firma las URLs de subida durante 10 minutos en el servidor y sube el MP3 directamente a R2. Las credenciales S3 nunca salen al navegador. Al eliminar o reemplazar una sesión, el panel elimina el archivo anterior de R2.
 

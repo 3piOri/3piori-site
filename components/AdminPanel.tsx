@@ -187,20 +187,33 @@ export default function AdminPanel() {
     if (!/\.mp3$/i.test(file.name)) throw new Error('Solo se pueden subir archivos MP3.');
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) throw new Error('La sesión ha caducado. Vuelve a iniciar sesión.');
-    const response = await fetch('/api/admin/audio', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ fileName: file.name, contentType: 'audio/mpeg' }),
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || 'No se pudo preparar la subida.');
-    const uploadResponse = await fetch(result.uploadUrl, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'audio/mpeg' },
-      body: file,
-    });
+    let response: Response;
+    try {
+      response = await fetch('/api/admin/audio', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fileName: file.name, contentType: 'audio/mpeg' }),
+      });
+    } catch (error) {
+      throw new Error(`No se pudo conectar con la API del sitio para preparar la subida: ${messageOf(error)}`);
+    }
+    const result = await response.json().catch(() => null) as { error?: string; uploadUrl?: string; audioUrl?: string; audioKey?: string } | null;
+    if (!response.ok) throw new Error(result?.error || 'No se pudo preparar la subida.');
+    if (!result?.uploadUrl || !result.audioUrl || !result.audioKey) {
+      throw new Error('La API no devolvió los datos necesarios para subir el archivo.');
+    }
+    let uploadResponse: Response;
+    try {
+      uploadResponse = await fetch(result.uploadUrl, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'audio/mpeg' },
+        body: file,
+      });
+    } catch (error) {
+      throw new Error(`No se pudo conectar con Cloudflare R2. Comprueba la regla CORS del bucket para permitir PUT desde el dominio del sitio con la cabecera Content-Type. Detalle: ${messageOf(error)}`);
+    }
     if (!uploadResponse.ok) throw new Error(`Cloudflare R2 rechazó la subida (${uploadResponse.status}).`);
-    return { url: result.audioUrl as string, key: result.audioKey as string };
+    return { url: result.audioUrl, key: result.audioKey };
   }
 
   async function deleteAudio(key: string) {
