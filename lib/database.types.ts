@@ -9,6 +9,7 @@ export type Database = {
           published_at: string;
           duration_label: string;
           genre: string;
+          playlist: string;
           cover_url: string;
           cover_path: string | null;
           audio_url: string;
@@ -23,6 +24,7 @@ export type Database = {
           published_at?: string;
           duration_label?: string;
           genre?: string;
+          playlist?: string;
           cover_url: string;
           cover_path?: string | null;
           audio_url?: string;
@@ -37,6 +39,7 @@ export type Database = {
           published_at?: string;
           duration_label?: string;
           genre?: string;
+          playlist?: string;
           cover_url?: string;
           cover_path?: string | null;
           audio_url?: string;

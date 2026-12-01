@@ -34,6 +34,12 @@ El sitio público conserva una sesión de demostración si Supabase no está con
 
 Las políticas verifican la cuenta autenticada en el servidor de base de datos. El cliente sólo usa la clave anon/publishable; nunca configures una `service_role` en el navegador.
 
+Si la tabla `sets` ya existía, ejecuta también esta migración en el SQL Editor antes de editar playlists:
+
+```sql
+alter table public.sets add column if not exists playlist text not null default '';
+```
+
 ## Archivos de audio en Cloudflare R2
 
 1. Crea un bucket privado de almacenamiento llamado, por ejemplo, `3piori-audio`, y asígnale un dominio público para la entrega de audio (por ejemplo, `audio.3piori.com`).
@@ -59,11 +65,13 @@ El panel firma las URLs de subida durante 10 minutos en el servidor y sube el MP
 
 ## Administración
 
-- **Sesiones:** subir/reemplazar/quitar MP3, editar título, descripción, género, fecha, duración y portada; destacar, publicar u ocultar y eliminar sets.
+- **Sesiones:** subir/reemplazar/quitar MP3, editar título, descripción, género, fecha, duración, playlist y portada; destacar, publicar u ocultar y eliminar sets.
 - **Portadas:** carga directa a Supabase Storage, vista previa antes de guardar y asociación a cada sesión.
 - **Información general:** edición de biografía, fotografía principal, email y enlaces a Instagram, SoundCloud y Mixcloud.
 
 La portada y fotografía se publican desde el bucket `covers`. La portada de demostración permanece disponible localmente como alternativa.
+
+El playlist se escribe en el panel, una canción por línea. Las marcas opcionales `mm:ss` (por ejemplo, `03:42 Artist — Track`) aparecen como enlaces para saltar a ese punto mientras suena el set.
 
 ## Despliegue en Vercel
 

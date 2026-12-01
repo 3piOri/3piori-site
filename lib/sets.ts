@@ -8,6 +8,7 @@ export type MusicSet = {
   published_at: string;
   duration_label: string;
   genre: string;
+  playlist: string;
   cover_url: string;
   audio_url: string;
   cover_path?: string | null;
@@ -43,6 +44,7 @@ const demoSet: MusicSet = {
   published_at: '2026-11-19',
   duration_label: '01:00:00',
   genre: 'Electronic mix',
+  playlist: '',
   cover_url: '/covers/orion-001.svg',
   audio_url: '',
   featured: true,
@@ -56,7 +58,7 @@ export async function getSets(): Promise<MusicSet[]> {
     const supabase = createClient<Database>(url, key);
     const { data, error } = await supabase
       .from('sets')
-      .select('id,title,subtitle,published_at,duration_label,genre,cover_url,audio_url,cover_path,audio_key,featured')
+      .select('id,title,subtitle,published_at,duration_label,genre,playlist,cover_url,audio_url,cover_path,audio_key,featured')
       .eq('published', true)
       .order('published_at', { ascending: false });
     if (error) return [demoSet];

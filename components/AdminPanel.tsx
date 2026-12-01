@@ -13,6 +13,7 @@ type SetDraft = {
   published_at: string;
   duration_label: string;
   genre: string;
+  playlist: string;
   cover_url: string;
   cover_path: string;
   audio_url: string;
@@ -28,6 +29,7 @@ const emptyDraft: SetDraft = {
   published_at: new Date().toISOString().slice(0, 10),
   duration_label: '',
   genre: '',
+  playlist: '',
   cover_url: '/covers/orion-001.svg',
   cover_path: '',
   audio_url: '',
@@ -247,6 +249,7 @@ export default function AdminPanel() {
       published_at: set.published_at,
       duration_label: set.duration_label,
       genre: set.genre,
+      playlist: set.playlist || '',
       cover_url: set.cover_url,
       cover_path: set.cover_path || '',
       audio_url: set.audio_url,
@@ -467,6 +470,7 @@ export default function AdminPanel() {
             <label>Título<input required value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} /></label>
             <label>Género<input required value={draft.genre} onChange={(event) => setDraft({ ...draft, genre: event.target.value })} placeholder="Electronic mix" /></label>
             <label className="admin-field-wide">Descripción<textarea rows={3} value={draft.subtitle} onChange={(event) => setDraft({ ...draft, subtitle: event.target.value })} /></label>
+            <label className="admin-field-wide">Playlist<textarea rows={7} value={draft.playlist} onChange={(event) => setDraft({ ...draft, playlist: event.target.value })} placeholder={'03:42 Artist — Track title\n08:15 Another artist — Another track'} /><small>Una canción por línea. Puedes escribir artista y título; añade una marca mm:ss al inicio para permitir saltar a ese momento desde el reproductor.</small></label>
             <label>Fecha de publicación<input required type="date" value={draft.published_at} onChange={(event) => setDraft({ ...draft, published_at: event.target.value })} /></label>
             <label>Duración<input required value={draft.duration_label} onChange={(event) => setDraft({ ...draft, duration_label: event.target.value })} placeholder="01:00:00" /></label>
             <label className="admin-field-wide">Audio MP3<input type="file" accept=".mp3,audio/mpeg" onChange={(event) => { setAudioFile(event.target.files?.[0] || null); if (event.target.files?.[0]) setRemoveAudio(false); }} /><small>Se sube a Cloudflare R2; reemplazar un archivo elimina el anterior al guardar.</small></label>

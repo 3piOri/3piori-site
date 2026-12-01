@@ -5,6 +5,7 @@ create table if not exists public.sets (
   published_at date not null default current_date,
   duration_label text not null default '01:00:00',
   genre text not null default 'Electronic mix',
+  playlist text not null default '',
   cover_url text not null,
   cover_path text,
   audio_url text not null default '',
@@ -15,6 +16,7 @@ create table if not exists public.sets (
 
 alter table public.sets add column if not exists cover_path text;
 alter table public.sets add column if not exists audio_key text;
+alter table public.sets add column if not exists playlist text not null default '';
 alter table public.sets alter column audio_url set default '';
 alter table public.sets enable row level security;
 
