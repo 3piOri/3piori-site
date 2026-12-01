@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePlayer } from './PlayerProvider';
 
 function clock(n: number) {
@@ -20,13 +20,38 @@ function parsePlaylist(playlist: string) {
 export default function PlayerBar() {
   const p = usePlayer();
   const [playlistOpen, setPlaylistOpen] = useState(false);
+  const playerRef = useRef<HTMLDivElement>(null);
   useEffect(() => setPlaylistOpen(false), [p.current?.id]);
+  useEffect(() => {
+    const player = playerRef.current;
+    const footer = document.querySelector('main > footer');
+    if (!player || !footer) return;
+
+    let frame = 0;
+    const updatePosition = () => {
+      frame = 0;
+      const footerTop = footer.getBoundingClientRect().top;
+      player.style.bottom = `${Math.max(0, window.innerHeight - footerTop)}px`;
+    };
+    const scheduleUpdate = () => {
+      if (!frame) frame = window.requestAnimationFrame(updatePosition);
+    };
+
+    scheduleUpdate();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+    return () => {
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [p.current]);
   if (!p.current) return null;
   const playlist = parsePlaylist(p.current.playlist || '');
   const currentEntry = playlist.reduce((last, entry, index) =>
     entry.timestamp !== null && entry.timestamp <= p.progress ? index : last, -1);
 
-  return <div className="player-bar">
+  return <div className="player-bar" ref={playerRef}>
     {playlist.length > 0 && <button className="player-playlist-toggle" type="button" aria-expanded={playlistOpen} onClick={() => setPlaylistOpen(!playlistOpen)}>
       {playlistOpen ? 'CERRAR PLAYLIST' : `PLAYLIST · ${playlist.length}`}
     </button>}

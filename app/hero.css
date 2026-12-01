@@ -1,0 +1,67 @@
+.hero {
+  padding-top: 3em;
+}
+
+.hero-copy {
+  align-self: start;
+}
+
+@media (max-width: 850px) {
+  .hero {
+    display: block;
+  }
+
+  .hero-copy {
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-art {
+    position: absolute;
+    z-index: 0;
+    top: 80px;
+    right: -2%;
+    width: 58%;
+    height: 390px;
+    margin: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .hero-logo {
+    font-size: 40px;
+    transform: translate(25px, -1px);
+  }
+
+  .hero-art {
+    top: 48px;
+    right: -8%;
+    width: 76%;
+    height: 340px;
+  }
+
+  .hero-caption {
+    top: 100%;
+    right: 12%;
+    bottom: auto;
+  }
+
+  .hero-glow {
+    width: 280px;
+    height: 280px;
+  }
+
+  .orion-mark {
+    width: 270px;
+  }
+
+  .orbit-one {
+    width: 300px;
+    height: 160px;
+  }
+
+  .orbit-two {
+    width: 240px;
+    height: 300px;
+  }
+}
