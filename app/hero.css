@@ -1,7 +1,7 @@
 .hero {
   min-height: 0;
-  padding-top: 3em;
-  padding-bottom: 0;
+  padding-top: 5em;
+  padding-bottom:60px;
 }
 
 .hero-copy {
@@ -12,6 +12,7 @@
 
 .hero-copy > .text-link {
   margin-top: auto;
+  transform: translateY(61px);
 }
 
 .featured-section {
@@ -22,7 +23,6 @@
   .hero {
     display: block;
     min-height: 0;
-    padding-bottom: 0;
   }
 
   .hero-copy {
@@ -59,12 +59,6 @@
     bottom: auto;
     width: 76%;
     height: 340px;
-  }
-
-  .hero-caption {
-    top: 100%;
-    right: 12%;
-    bottom: auto;
   }
 
   .hero-glow {
