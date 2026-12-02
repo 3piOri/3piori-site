@@ -90,6 +90,7 @@ export default function PlayerBar() {
         <span>{entry.text}</span>
       </li>)}</ol>
     </section>}
+    <img className="player-glow" src={p.current.cover_url} alt="" aria-hidden="true" />
     <div className="player-surface">
       <img className="player-artwork" src={p.current.cover_url} alt="" />
       <div className="player-content">
