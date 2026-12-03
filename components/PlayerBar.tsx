@@ -19,12 +19,16 @@ function parsePlaylist(playlist: string) {
 
 export default function PlayerBar() {
   const p = usePlayer();
-  const [playlistOpen, setPlaylistOpen] = useState(false);
+  const currentId = p.current?.id;
+  const [playlistState, setPlaylistState] = useState({ currentId, open: false });
+  if (playlistState.currentId !== currentId) {
+    setPlaylistState({ currentId, open: false });
+  }
+  const playlistOpen = playlistState.open;
   const [position, setPosition] = useState<{ x: number; y: number } | null>(null);
   const [dragging, setDragging] = useState(false);
   const playerRef = useRef<HTMLDivElement>(null);
   const dragOffset = useRef<{ x: number; y: number } | null>(null);
-  useEffect(() => setPlaylistOpen(false), [p.current?.id]);
   useEffect(() => {
     const player = playerRef.current;
     if (!player) return;
@@ -39,9 +43,10 @@ export default function PlayerBar() {
     return () => {
       window.removeEventListener('resize', keepInViewport);
     };
-  }, [p.current]);
-  if (!p.current) return null;
-  const playlist = parsePlaylist(p.current.playlist || '');
+  }, [currentId]);
+  const current = p.current;
+  if (!current) return null;
+  const playlist = parsePlaylist(current.playlist || '');
   const currentEntry = playlist.reduce((last, entry, index) =>
     entry.timestamp !== null && entry.timestamp <= p.progress ? index : last, -1);
   const positionStyle = position ? { left: position.x, top: position.y, right: 'auto', bottom: 'auto' } : undefined;
@@ -83,22 +88,21 @@ export default function PlayerBar() {
   };
 
   return <div className={`player-bar player-widget${dragging ? ' is-dragging' : ''}`} ref={playerRef} style={positionStyle}>
-    {playlistOpen && playlist.length > 0 && <section className="player-playlist" aria-label={`Playlist de ${p.current.title}`}>
-      <div className="player-playlist-heading"><span>PLAYLIST</span><strong>{p.current.title}</strong></div>
+    {playlistOpen && playlist.length > 0 && <section className="player-playlist" aria-label={`Playlist de ${current.title}`}>
+      <div className="player-playlist-heading"><span>PLAYLIST</span><strong>{current.title}</strong></div>
       <ol>{playlist.map((entry, index) => <li className={index === currentEntry ? 'is-current' : ''} key={`${index}-${entry.text}`}>
         {entry.timestamp !== null && <button type="button" onClick={() => entry.timestamp !== null && p.seek(entry.timestamp)} aria-label={`Ir a ${clock(entry.timestamp)}: ${entry.text}`}>{clock(entry.timestamp)}</button>}
         <span>{entry.text}</span>
       </li>)}</ol>
     </section>}
-    <img className="player-glow" src={p.current.cover_url} alt="" aria-hidden="true" />
     <div className="player-surface">
-      <img className="player-artwork" src={p.current.cover_url} alt="" />
+      <img className="player-artwork" src={current.cover_url} alt="" />
       <div className="player-content">
         <div className="player-header">
           <div className="player-track-copy">
             <span className="player-kicker">3π ORI · CONTINUOUS MIX</span>
-            <strong title={p.current.title}>{p.current.title}</strong>
-            <span>{p.current.genre}</span>
+            <strong title={current.title}>{current.title}</strong>
+            <span>{current.genre}</span>
           </div>
           <button
             className="player-drag-handle"
@@ -125,11 +129,11 @@ export default function PlayerBar() {
             <span>{clock(p.duration)}</span>
           </div>
           <div className="player-controls">
-            <button onClick={() => p.skip(-10)} className="player-toggle player-skip" disabled={!p.current.audio_url || !p.duration} aria-label="Retroceder 10 segundos" title="Retroceder 10 segundos">↶10</button>
-            <button onClick={p.toggle} className="player-toggle player-play" disabled={!p.current.audio_url} aria-label={p.playing ? 'Pausar sesión' : 'Reproducir sesión'}>{p.playing ? 'Ⅱ' : '▶'}</button>
-            <button onClick={() => p.skip(10)} className="player-toggle player-skip" disabled={!p.current.audio_url || !p.duration} aria-label="Avanzar 10 segundos" title="Avanzar 10 segundos">10↷</button>
+            <button onClick={() => p.skip(-10)} className="player-toggle player-skip" disabled={!current.audio_url || !p.duration} aria-label="Retroceder 10 segundos" title="Retroceder 10 segundos">↶10</button>
+            <button onClick={p.toggle} className="player-toggle player-play" disabled={!current.audio_url} aria-label={p.playing ? 'Pausar sesión' : 'Reproducir sesión'}>{p.playing ? 'Ⅱ' : '▶'}</button>
+            <button onClick={() => p.skip(10)} className="player-toggle player-skip" disabled={!current.audio_url || !p.duration} aria-label="Avanzar 10 segundos" title="Avanzar 10 segundos">10↷</button>
             <span className="player-controls-spacer" />
-            {playlist.length > 0 && <button className="player-toggle player-action" type="button" aria-expanded={playlistOpen} onClick={() => setPlaylistOpen(!playlistOpen)} aria-label={playlistOpen ? 'Cerrar playlist' : `Abrir playlist, ${playlist.length} pistas`} title={playlistOpen ? 'Cerrar playlist' : 'Abrir playlist'}>
+            {playlist.length > 0 && <button className="player-toggle player-action" type="button" aria-expanded={playlistOpen} onClick={() => setPlaylistState({ currentId: current.id, open: !playlistOpen })} aria-label={playlistOpen ? 'Cerrar playlist' : `Abrir playlist, ${playlist.length} pistas`} title={playlistOpen ? 'Cerrar playlist' : 'Abrir playlist'}>
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false">
                 <path d="M4 6h16M4 12h16M4 18h10" />
               </svg>

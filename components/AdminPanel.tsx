@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
+import Link from 'next/link';
 import type { MusicSet, SiteSettings } from '@/lib/sets';
 import { defaultSettings } from '@/lib/sets';
 import { getSupabaseBrowserClient } from '@/lib/supabase-browser';
@@ -418,7 +419,7 @@ export default function AdminPanel() {
 
   if (!authorized) {
     return <main className="admin-shell">
-      <a className="admin-brand" href="/">3<span>π</span> Ori <small>ADMIN</small></a>
+      <Link className="admin-brand" href="/">3<span>π</span> Ori <small>ADMIN</small></Link>
       <section className="admin-login">
         <span className="admin-eyebrow">ACCESO PRIVADO</span>
         <h1>Administración</h1>
@@ -438,18 +439,18 @@ export default function AdminPanel() {
           <button className="admin-primary" type="submit" disabled={busy}>{busy ? 'Ingresando…' : 'Iniciar sesión'}</button>
         </form>
         {errorMessage && <p className="admin-error" role="alert">{errorMessage}</p>}
-        <a className="admin-back" href="/">← Volver al sitio</a>
+        <Link className="admin-back" href="/">← Volver al sitio</Link>
       </section>
     </main>;
   }
 
   return <main className="admin-shell admin-dashboard">
     <header className="admin-header">
-      <a className="admin-brand" href="/">3<span>π</span> Ori <small>ADMIN</small></a>
+      <Link className="admin-brand" href="/">3<span>π</span> Ori <small>ADMIN</small></Link>
       <div><span className="admin-user">{userEmail}</span><button className="admin-quiet-button" onClick={signOut} disabled={busy}>Cerrar sesión</button></div>
     </header>
     <div className="admin-main">
-      <div className="admin-title-row"><div><span className="admin-eyebrow">PANEL PRIVADO</span><h1>Administración</h1><p>Gestiona las sesiones y la información pública de 3π Ori.</p></div><a className="admin-preview-link" href="/" target="_blank" rel="noreferrer">Ver sitio ↗</a></div>
+      <div className="admin-title-row"><div><span className="admin-eyebrow">PANEL PRIVADO</span><h1>Administración</h1><p>Gestiona las sesiones y la información pública de 3π Ori.</p></div><Link className="admin-preview-link" href="/" target="_blank" rel="noreferrer">Ver sitio ↗</Link></div>
       {notice && <p className="admin-notice" role="status">{notice}</p>}
       {errorMessage && <p className="admin-error" role="alert">{errorMessage}</p>}
 
